@@ -3,8 +3,9 @@
 Web tĩnh (HTML/CSS/JS), không cần build. Backend: Google Apps Script (`apps-script/Code.gs`, dán vào Apps Script, **không** cần phục vụ ra web).
 
 ## Cấu trúc
-- `index.html` — trang "sắp ra mắt" (tự chuyển sang `index-main.html` khi hết đếm ngược)
-- `index-main.html` — trang chủ, bảng giá (3 gói: Free / Tiêu chuẩn / Pro), hướng dẫn đặt, FAQ
+- `index.html` — trang chủ, bảng giá (3 gói: Free / Tiêu chuẩn / Pro), hướng dẫn đặt, FAQ (trước đây là `index-main.html`)
+- `index-main.html` — chỉ còn là trang chuyển hướng về `index.html` (giữ cho link cũ đã được chia sẻ / lập chỉ mục)
+- `tailwind.css` — CSS đã build sẵn (thay cho `cdn.tailwindcss.com`). `tools/` chứa cấu hình để build lại.
 - `payment.html` — form đặt hàng (có chọn ngày giờ nhận file bắt buộc)
 - `track.html` — tra cứu đơn (mã đơn + email)
 - `terms.html`, `privacy.html`, `refund.html` — chính sách
@@ -14,8 +15,8 @@ Web tĩnh (HTML/CSS/JS), không cần build. Backend: Google Apps Script (`apps-
 - `ai-config.js`, `ai-assistant.js` — trợ lý Klyro AI (xem `AI-README.md`)
 
 ## Quy tắc đang áp dụng
-- **Gói miễn phí**: chỉ email Google (gmail.com / googlemail.com), xác minh OTP; mỗi email, mỗi SĐT/liên hệ và mỗi thiết bị chỉ 1 lần.
-- **Ngày giờ nhận file**: bắt buộc chọn; không nhận đơn gấp trong ngày / qua ngày (`MIN_LEAD_DAYS = 2`, tức đặt hôm nay thì sớm nhất nhận ngày kia); tối đa 30 ngày; khung giờ 8h–21h.
+- **Gói miễn phí**: chỉ email Google (gmail.com / googlemail.com), xác minh OTP; mỗi email, mỗi SĐT/liên hệ và mỗi thiết bị (theo mã thiết bị) chỉ 1 lần. Chặn theo dấu vân tay **đang tắt** (xem mục 12 bên dưới).
+- **Ngày giờ nhận file**: bắt buộc chọn; không nhận đơn gấp trong ngày / qua ngày (`MIN_LEAD_DAYS = 2`, tức đặt hôm nay thì sớm nhất nhận ngày kia); tối đa 30 ngày; khung giờ 8h–21h. Gói Pro có mức riêng: **cách ngày đặt ít nhất 3 ngày** (`minLeadDays` của gói trong `klyro-config.js` và `PACKAGES` trong `Code.gs`).
 - Gói VIP đã bỏ. Đơn VIP cũ trong Google Sheet vẫn tra cứu được.
 
 ## Việc cần làm sau khi đưa lên
@@ -30,4 +31,11 @@ Web tĩnh (HTML/CSS/JS), không cần build. Backend: Google Apps Script (`apps-
 9. Mã giảm giá: đặt `ADMIN_KEY` trong Apps Script rồi vào `admin-codes.html`.
 10. Mỗi đơn gửi 2 email (báo bạn + xác nhận khách), gói free thêm 1 email OTP. Gmail thường giới hạn ~100 email/ngày.
 11. Khi có tên miền mới: đổi `SITE_URL` trong Code.gs.
-12. Nếu khách thật bị chặn nhầm vì dấu vân tay trùng (máy cùng đời, cùng cấu hình): đặt `FREE_BLOCK_BY_FINGERPRINT = false` trong Code.gs (khi đó chỉ chặn theo mã thiết bị).
+12. `FREE_BLOCK_BY_FINGERPRINT` mặc định `false`: nhiều máy cùng đời (nhất là iPhone cùng model) có dấu vân tay giống hệt nhau nên bật lên sẽ chặn nhầm khách thật. Chỉ bật (`true`) nếu bạn chấp nhận rủi ro đó.
+13. Chatbot: system prompt nằm ở **máy chủ** (`AI_SYSTEM_RULES` trong Code.gs), trình duyệt chỉ gửi kho kiến thức đã được lọc. Sau khi dán Code.gs mới, nhớ triển khai **phiên bản mới**.
+
+## Sửa giao diện (Tailwind)
+Web dùng `tailwind.css` build sẵn. Khi thêm/đổi class Tailwind trong HTML/JS, build lại bằng (cần Node.js):
+```
+npx tailwindcss@3.4.17 -c tools/tailwind.config.js -i tools/input.css -o tailwind.css --minify
+```
