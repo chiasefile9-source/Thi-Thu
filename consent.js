@@ -5,6 +5,9 @@
   var TEXT = CFG.consentTexts || {};
   var state = { age: '', tokens: {} }, views = [];
   try { state = JSON.parse(sessionStorage.getItem('klyro_age')) || state; } catch (e) {}
+  // Mã phụ huynh hết hạn sau 6 giờ ở server: phía trình duyệt cũng phải bỏ để xin lại được
+  state.at = state.at || {};
+  Object.keys(state.tokens).forEach(function (k) { if (!(Date.now() - state.at[k] < 5.9 * 36e5)) delete state.tokens[k]; });
   function keep() { try { sessionStorage.setItem('klyro_age', JSON.stringify(state)); } catch (e) {} views.forEach(function (f) { f(); }); }
   var Age = window.KlyroAge = {
     ok: function (p) { return state.age === '16' || (state.age === 'u16' && !!state.tokens[p]); },
@@ -29,7 +32,7 @@
         msg.textContent = 'Đang gửi...';
         extra.action = action; extra.purpose = purpose; extra.email = inputs[0].value.trim();
         send(extra).then(function (r) { return r.json(); }).then(function (d) {
-          if (d.token) { state.tokens[purpose] = d.token; keep(); }
+          if (d.token) { state.tokens[purpose] = d.token; state.at[purpose] = Date.now(); keep(); }
           else msg.textContent = d.status === 'success' ? 'Đã gửi mã tới phụ huynh.' : d.message;
         }).catch(function () { msg.textContent = 'Không gửi được, hãy thử lại.'; });
       }
