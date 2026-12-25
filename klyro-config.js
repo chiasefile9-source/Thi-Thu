@@ -27,7 +27,7 @@ const KLYRO_CONFIG = {
   deadline: { minLeadDays: 2, maxLeadDays: 30, hourMin: 8, hourMax: 21, timezone: "Asia/Ho_Chi_Minh" },
 
   // Link Web App của Google Apps Script (Deploy > Web app)
-  apiEndpoint: "https://script.google.com/macros/s/AKfycbxPwxjANld1Dk09Fmc5T5oYWD21n4r9GDAWb8rEDIUBiGjMfIawnWxVeHxSqdI5CeJW/exec",
+  apiEndpoint: "https://script.google.com/macros/s/AKfycbx6N9u19NrRjCDQPMkK9asqa0JNzjOSujZSTv-uAWff3Sk1YSfw8jrpOLi1wRYTHZMf/exec",
 
   // Thông tin nhận thanh toán (VietQR).
   // enabled: false  -> trang thanh toán KHÔNG hiện mã QR, chỉ báo "Klyro sẽ gửi thông tin thanh toán qua liên hệ bạn đã nhập".
@@ -35,7 +35,7 @@ const KLYRO_CONFIG = {
   // (VD: MB, VCB, TCB, ACB, BIDV, TPB...), accountNo là số tài khoản, accountName là tên chủ TK (in hoa, không dấu).
   // Lưu ý: "Zalopay" không phải mã ngân hàng của VietQR nên QR sẽ không quét được.
   payment: {
-    enabled: false,
+    enabled: true,
     bankId: "TCB",
     accountNo: "19077830529016",
     accountName: "NGUYEN VAN TUYEN",
@@ -68,7 +68,6 @@ const KLYRO_CONFIG = {
       id: "free",
       name: "Gói Trải Nghiệm Miễn Phí (Free)",
       price: 0,
-      originalPrice: 35000,
       badge: "🎁 Tặng 1 lần dùng",
       isFree: true,
       slides: "3 - 5",
@@ -86,8 +85,7 @@ const KLYRO_CONFIG = {
       id: "basic",
       name: "Gói Tiêu Chuẩn (Standard)",
       price: 25000,
-      originalPrice: 50000,
-      badge: "🔥 Tiết kiệm nhất",
+      badge: "📘 Cho bài học",
       slides: "10 - 15",
       delivery: "2 - 3 ngày",
       revisions: "2 lượt",
@@ -104,12 +102,11 @@ const KLYRO_CONFIG = {
       id: "pro",
       name: "Gói Chuyên Nghiệp (Pro)",
       price: 90000,
-      originalPrice: 130000,
-      badge: "⭐ Phổ biến nhất",
+      badge: "✨ Nâng cao",
       popular: true,
       minLeadDays: 3,
       slides: "15 - 22",
-      delivery: "2 - 4 ngày",
+      delivery: "3 - 4 ngày",
       revisions: "3 lượt",
       description: "Đầu tư hình ảnh, hiệu ứng chuyển cảnh mượt mà để ghi điểm tuyệt đối.",
       features: [
@@ -117,7 +114,7 @@ const KLYRO_CONFIG = {
         "Hiệu ứng Morph & Animation chuyên sâu",
         "Tặng kèm bộ icon & hình ảnh minh họa",
         "Hỗ trợ chỉnh sửa 3 lần miễn phí",
-        "Thời gian giao: 2 - 4 ngày (chọn ngày nhận file cách ngày đặt ít nhất 3 ngày)"
+        "Thời gian giao: 3 - 4 ngày (chọn ngày nhận file cách ngày đặt ít nhất 3 ngày)"
       ]
     },
     { id: "custom", name: "Gói Tùy Chỉnh", price: 20000, badge: "Tự chọn", minSlides: 5, maxSlides: 60,

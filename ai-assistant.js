@@ -61,7 +61,7 @@
     { id: 'basic', name: 'Gói Tiêu Chuẩn (Standard)', price: 25000, slides: '10 - 15', delivery: '2 - 3 ngày', revisions: '2 lượt',
       description: 'Phù hợp bài thuyết trình nhóm, báo cáo môn học cần sự gọn gàng, nghiêm túc.',
       features: ['Từ 10 - 15 slides bố cục chuẩn mực', 'Phối màu & font chữ đồng bộ', 'Bàn giao file PowerPoint (.pptx) & PDF'] },
-    { id: 'pro', name: 'Gói Chuyên Nghiệp (Pro)', price: 90000, popular: true, slides: '15 - 22', delivery: '2 - 4 ngày', revisions: '3 lượt',
+    { id: 'pro', name: 'Gói Chuyên Nghiệp (Pro)', price: 90000, popular: true, slides: '15 - 22', delivery: '3 - 4 ngày', revisions: '3 lượt',
       description: 'Đầu tư hình ảnh, hiệu ứng chuyển cảnh mượt mà để ghi điểm tuyệt đối.',
       features: ['Từ 15 - 22 slides thiết kế sáng tạo, độc bản', 'Hiệu ứng Morph & Animation chuyên sâu', 'Tặng kèm bộ icon & hình ảnh minh họa'] }
   ];
@@ -123,7 +123,7 @@
     '• Không áp dụng mã giảm giá';
 
   var SERVICE_FACTS = [
-    'Klyro thiết kế slide PowerPoint theo yêu cầu cho học sinh, sinh viên; làm thủ công theo nội dung khách gửi qua link Google Docs/Drive (nhớ mở quyền xem).',
+    'Klyro thiết kế slide PowerPoint theo yêu cầu cho học sinh, sinh viên; làm thủ công theo nội dung khách gửi qua link Google Docs/Drive (chia sẻ quyền xem cho riêng cskh.klyro@gmail.com).',
     'Giá cố định theo gói, không tính theo từng slide: ' + PACKAGE_NAMES.map(function (n) {
       return n + ' ' + (PACKAGES[n].price === 0 ? '0đ' : money(PACKAGES[n].price)) + (PACKAGES[n].slides ? ' (' + PACKAGES[n].slides + ' slide)' : '');
     }).join('; ') + '.',
@@ -133,7 +133,7 @@
     'Chỉnh sửa miễn phí theo gói: ' + PACKAGE_NAMES.map(function (n) { return n + ' ' + (PACKAGES[n].revisions || 'không'); }).join('; ') + '. Đổi toàn bộ nội dung gốc sau khi đã lên khung thiết kế thì tính phí bổ sung theo thỏa thuận.',
     'Thời gian giao theo gói: ' + PACKAGE_NAMES.map(function (n) { return n + ' ' + PACKAGES[n].delivery; }).join('; ') + ', tính từ khi đơn đủ nội dung và (gói trả phí) đã xác nhận thanh toán.',
     'Đơn trả phí bắt đầu làm sau khi Klyro xác nhận đã nhận thanh toán. Chỉ chuyển khoản khi đã nhận hướng dẫn thanh toán từ Klyro hoặc theo thông tin hiển thị trên trang đặt hàng; nội dung chuyển khoản ghi mã đơn.',
-    'Hoàn tiền 100% nếu Klyro giao trễ hạn mà khách không đồng ý gia hạn, hoặc Klyro không thể thực hiện đơn; không hoàn tiền sau khi đã bàn giao đúng yêu cầu ban đầu.',
+    'Hoàn tiền 100% nếu Klyro giao trễ hạn mà khách không đồng ý gia hạn, hoặc Klyro không thể thực hiện đơn; không hoàn tiền sau khi đã bàn giao đúng yêu cầu ban đầu. Khiếu nại trong 7 ngày kể từ ngày nhận file; hoàn tiền trong 7 ngày làm việc sau khi được chấp nhận.',
     'Gói VIP đã ngừng; Klyro hiện có ' + PACKAGE_NAMES.length + ' gói: ' + PACKAGE_NAMES.join(', ') + '. Nhu cầu nhiều slide hơn gói cao nhất: khách liên hệ email để được tư vấn, không tự báo giá.',
     'Liên hệ chính thức: ' + CONTACT + (BRAND.facebook ? '; Facebook: fanpage Klyro' : '') + (BRAND.hours ? '; giờ làm việc ' + BRAND.hours : '') + '.',
     'Tra cứu đơn: vào trang Tra cứu đơn, nhập mã đơn (dạng KLxxxxx, nhận sau khi gửi đơn) và email đã dùng khi đặt. Không cần tạo tài khoản hay đăng nhập.'
@@ -583,6 +583,7 @@
         text: 'Chính sách hoàn tiền:\n' +
           '• **Hoàn 100%** nếu Klyro giao trễ hạn mà bạn không đồng ý gia hạn, hoặc Klyro không thể thực hiện đơn\n' +
           '• **Không hoàn** sau khi Klyro đã hoàn thiện và bàn giao đúng yêu cầu ban đầu của đơn\n\n' +
+          'Khiếu nại trong 7 ngày kể từ ngày nhận file; tiền hoàn được chuyển trong 7 ngày làm việc sau khi được chấp nhận.\n' +
           'Để yêu cầu hoàn tiền, bạn gửi email kèm mã đơn, email đã đặt hàng và lý do.',
         actions: [emailAction('Gửi yêu cầu hoàn tiền'), policyAction('Chính sách hoàn tiền', 'refund.html')],
         source: 'local'
@@ -655,7 +656,7 @@
       return {
         text: 'Các bước đặt slide:\n' +
           '1. Chọn gói, điền tên, email, Facebook/Zalo liên hệ.\n' +
-          '2. Dán link Google Docs/Drive chứa nội dung (mở quyền xem) và ghi chú tone màu, phong cách.\n' +
+          '2. Dán link Google Docs/Drive chứa nội dung (chia sẻ quyền xem cho cskh.klyro@gmail.com) và ghi chú tone màu, phong cách.\n' +
           '3. **Chọn ngày giờ cần nhận file** (cách ngày đặt ít nhất ' + DL.minLeadDays + ' ngày' + (leadExtras().length ? '; riêng ' + leadExtras().join('; ') : '') + ').\n' +
           '4. Gói miễn phí: dùng Gmail và nhập mã xác minh gửi về email. Gói trả phí: nhập mã giảm giá nếu có.\n' +
           '5. Gửi đơn, lưu **mã đơn** (dạng KLxxxxx) để tra cứu tiến độ.',
