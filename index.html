@@ -72,7 +72,7 @@
       <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Bảng Giá Dành Cho Học Sinh, Sinh Viên</h2>
       <p class="text-sm sm:text-base text-zinc-400">Mức giá vừa phải để bạn dễ cân đối chi phí học tập, có gói trải nghiệm miễn phí dùng 1 lần cho mỗi email Google, số điện thoại/liên hệ và thiết bị.</p>
     </div>
-    <div id="packages-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    <div id="packages-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
     <noscript><p class="text-center text-zinc-400 text-sm mt-6">Bảng giá cần bật JavaScript để hiển thị. Bạn có thể xem giá bằng cách liên hệ qua email bên dưới.</p></noscript>
   </section>
 
@@ -183,6 +183,7 @@
   </footer>
 
   <script src="klyro-config.js"></script>
+  <script src="consent.js" defer></script>
   <script src="ai-config.js"></script>
   <script src="ai-assistant.js"></script>
   <script>
@@ -232,7 +233,7 @@
                 <h3 class="text-lg font-extrabold text-white mb-1.5">${esc(pkg.name)}</h3>
                 <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed mb-4">${esc(pkg.description || "")}</p>
                 <div class="flex items-baseline gap-2 mb-5">
-                  <span class="text-2xl sm:text-3xl font-extrabold text-sky-400">${pkg.price === 0 ? "Miễn phí" : (pkg.custom ? "Từ " : "") + formatVND(pkg.price)}</span>
+                  <span class="text-2xl sm:text-3xl font-extrabold text-sky-400">${pkg.price === 0 ? "Miễn phí" : (pkg.id === "custom" ? "2.000đ+/slide" : formatVND(pkg.price))}</span>
                   ${pkg.originalPrice ? `<span class="text-xs text-zinc-500 line-through">${formatVND(pkg.originalPrice)}</span>` : ""}
                 </div>
                 <ul class="space-y-2.5 mb-6">${features}</ul>

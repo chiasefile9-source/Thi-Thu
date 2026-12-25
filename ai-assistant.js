@@ -68,8 +68,8 @@
 
   var PACKAGES = {};
   (function buildPackages() {
-    var list = Array.isArray(KC.packages) && KC.packages.length ? KC.packages.filter(function (p) { return !p.custom; }) : FALLBACK_PACKAGES;
-    list.forEach(function (p) {
+    var list = Array.isArray(KC.packages) && KC.packages.length ? KC.packages : FALLBACK_PACKAGES;
+    list.filter(function (p) { return p.id !== 'custom'; }).forEach(function (p) {
       var shortName = SHORT_NAMES[p.id] ||
         String(p.name || p.id).replace(/\s*\(.*\)\s*$/, '').replace(/^Gói\s+/i, '').trim();
       PACKAGES[shortName] = {
@@ -826,7 +826,7 @@
           thoiGianGiao: p.delivery
         };
       }),
-      quyTacGia: 'Giá cố định theo gói, không tính theo từng slide. Không có gói VIP.',
+      quyTacGia: 'Các gói có sẵn giá cố định. Riêng Gói Tùy Chỉnh: cơ bản 2.000đ/slide, chuyên nghiệp 3.000đ/slide, từ 5 đến 60 slide. Không có gói VIP.',
       ngayGioNhanFile: 'Khách bắt buộc chọn ngày giờ nhận file khi đặt; ' + leadText() + '; tối đa ' + DL.maxLeadDays + ' ngày tới; khung giờ ' + DL.hourMin + 'h-' + DL.hourMax + 'h.',
       goiMienPhi: 'Chỉ email Google (@gmail.com), xác minh bằng mã 6 số gửi về email; mỗi email, mỗi số điện thoại/liên hệ, mỗi thiết bị chỉ dùng 1 lần; không dùng mã giảm giá; không có lượt chỉnh sửa miễn phí.',
       quyTrinh: ['Chọn gói, điền thông tin liên hệ', 'Dán link Google Docs/Drive chứa nội dung', 'Chọn ngày giờ nhận file', 'Gửi đơn, lưu mã đơn dạng KLxxxxx'],
@@ -1089,10 +1089,15 @@
     return null;
   }
 
+  function aiAllowed() {
+    try { return sessionStorage.getItem('klyro_ai_ok') === KC.policyVersion; } catch (e) { return false; }
+  }
+
   async function callRemote(raw) {
     if (CFG.mode === 'local') return null;
 
     var mode = transport();
+    if (!aiAllowed()) return null; // chưa đồng ý: chỉ trả lời tại chỗ, không gửi đi đâu
     if (mode === 'gemini') return callGemini(raw);
 
     if (!CFG.endpoint) return null;
@@ -1108,6 +1113,7 @@
       headers['Content-Type'] = 'text/plain;charset=utf-8';
       body = {
         action: 'aiChat',
+        consent: true,
         locale: 'vi',
         kb: buildKb(),
         messages: msgs
@@ -1585,6 +1591,7 @@
       '</div>' +
       '<div id="kaiMessages" class="kai-messages" role="log" aria-live="polite"></div>' +
       '<div id="kaiChips" class="kai-chips"></div>' +
+      '<label style="display:flex;gap:8px;padding:6px 12px;font-size:12px"><input type="checkbox" id="kaiConsent"><span id="kaiConsentText"></span></label>' +
       '<form id="kaiForm" class="kai-form" autocomplete="off">' +
         '<textarea id="kaiInput" rows="1" maxlength="800" placeholder="Hỏi về gói, giá, ngày nhận file..." aria-label="Câu hỏi của bạn"></textarea>' +
         '<button id="kaiSend" type="submit" disabled>Gửi</button>' +
@@ -1627,6 +1634,17 @@
 
     els.fab.addEventListener('click', togglePanel);
     $('kaiClose').addEventListener('click', closePanel);
+    $('kaiConsentText').textContent = (KC.consentTexts || {}).ai || '';
+    $('kaiConsent').checked = aiAllowed();
+    $('kaiConsent').addEventListener('change', function (e) {
+      var ok = e.target.checked, id = 'ai-' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+      try {
+        id = sessionStorage.getItem('klyro_ai_id') || id;
+        sessionStorage.setItem('klyro_ai_id', id);
+        if (ok) sessionStorage.setItem('klyro_ai_ok', KC.policyVersion); else sessionStorage.removeItem('klyro_ai_ok');
+      } catch (err) {}
+      fetch(KC.apiEndpoint, { method: 'POST', body: new URLSearchParams({ action: 'aiConsent', visitorId: id, agree: ok ? '1' : '0' }) }).catch(function () {});
+    });
     $('kaiClear').addEventListener('click', function () {
       try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
       messages = [];

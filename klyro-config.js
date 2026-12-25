@@ -27,7 +27,7 @@ const KLYRO_CONFIG = {
   deadline: { minLeadDays: 2, maxLeadDays: 30, hourMin: 8, hourMax: 21, timezone: "Asia/Ho_Chi_Minh" },
 
   // Link Web App của Google Apps Script (Deploy > Web app)
-  apiEndpoint: "https://script.google.com/macros/s/AKfycbxzszVnHwbbZMAh-AhjEBWlbsJLek3oMHzZ1X8OUKozGaNvlYuejLVNAZOi_tT06w_M/exec",
+  apiEndpoint: "https://script.google.com/macros/s/AKfycbx6N9u19NrRjCDQPMkK9asqa0JNzjOSujZSTv-uAWff3Sk1YSfw8jrpOLi1wRYTHZMf/exec",
 
   // Thông tin nhận thanh toán (VietQR).
   // enabled: false  -> trang thanh toán KHÔNG hiện mã QR, chỉ báo "Klyro sẽ gửi thông tin thanh toán qua liên hệ bạn đã nhập".
@@ -41,6 +41,21 @@ const KLYRO_CONFIG = {
     accountName: "NGUYEN VAN TUYEN",
     template: "compact2"
   },
+
+  // Điền ID thì banner cookie mới hiện; để "" là không chạy công cụ đó.
+  tracking: { gaId: "", fbPixelId: "", tiktokPixelId: "", retentionDays: 180 },
+
+  // Sửa câu chữ: sửa cả CONSENT_TEXTS trong Code.gs và đổi policyVersion ở hai nơi.
+  policyVersion: "2026-12-25",
+  consentTexts: {
+  "terms": "Tôi đồng ý với Điều khoản dịch vụ.",
+  "data": "Tôi đồng ý cho Klyro xử lý tên, email, liên hệ, tài liệu và ghi chú của tôi để thực hiện và hỗ trợ đơn hàng (lưu trên dịch vụ Google, máy chủ có thể ở nước ngoài).",
+  "device": "Tôi đồng ý cho Klyro tạo, lưu mã thiết bị và dấu vân tay trình duyệt để giới hạn gói miễn phí 1 lần mỗi thiết bị.",
+  "ads": "(Không bắt buộc) Tôi đồng ý nhận quảng cáo, ưu đãi của Klyro qua email hoặc Zalo.",
+  "analytics": "Cookie phân tích (Google Analytics): đo lượt truy cập để cải thiện website.",
+  "ai": "Tôi đồng ý gửi nội dung trò chuyện tới Google Gemini (máy chủ ở nước ngoài) để AI trả lời.",
+  "tracking": "Cookie quảng cáo (Facebook, TikTok Pixel): theo dõi hành vi để quảng cáo phù hợp."
+},
 
   // Danh sách các gói dịch vụ. Giá ở đây chỉ để HIỂN THỊ — giá tính tiền thật nằm ở Apps Script (Code.gs).
   // Nếu đổi giá, nhớ đổi cả hai nơi.
@@ -100,29 +115,11 @@ const KLYRO_CONFIG = {
         "Hỗ trợ chỉnh sửa 3 lần miễn phí",
         "Thời gian giao: 2 - 4 ngày (chọn ngày nhận file cách ngày đặt ít nhất 3 ngày)"
       ]
-    }
-,
-    {
-      id: "custom",
-      name: "Gói Tùy Chọn (Thiết kế riêng)",
-      price: 10000,
-      badge: "🎨 Tự chọn",
-      description: "Chọn kiểu thiết kế và số slide, giá tính theo đúng lựa chọn của bạn.",
-      features: [
-        "Cơ bản: 2.000đ / slide",
-        "Chuyên nghiệp: 3.000đ / slide (nhận file sau ít nhất 3 ngày)",
-        "Từ 5 đến 40 slides"
-      ],
-      // Phải khớp với CUSTOM_STYLES, CUSTOM_MIN/MAX_SLIDES trong Code.gs
-      custom: {
-        minSlides: 5,
-        maxSlides: 40,
-        styles: [
-          { id: "basic", name: "Cơ bản", rate: 2000 },
-          { id: "pro", name: "Chuyên nghiệp", rate: 3000, minLeadDays: 3 }
-        ]
-      }
-    }
+    },
+    { id: "custom", name: "Gói Tùy Chỉnh", price: 20000, badge: "Tự chọn", minSlides: 5, maxSlides: 60,
+      styles: { basic: { label: "Cơ bản", rate: 2000, minLeadDays: 2 }, pro: { label: "Chuyên nghiệp", rate: 3000, minLeadDays: 3 } },
+      slides: "5 - 60", description: "Bạn chọn phong cách thiết kế và số slide.",
+      features: ["Cơ bản: 2.000đ/slide", "Chuyên nghiệp: 3.000đ/slide", "Từ 5 đến 60 slide"] }
   ],
 
   // Mã giảm giá được tạo và quản lý tại trang admin-codes.html (lưu trên Google Sheet), không khai báo ở đây nữa.
