@@ -52,22 +52,6 @@
       </section>
 
       <section class="glass rounded-3xl p-6 sm:p-8">
-        <h2 class="text-lg font-extrabold mb-1">Thông báo toàn website</h2>
-        <p class="text-sm text-zinc-400 mb-4">Hiện ở đầu trang chủ, trang đặt hàng và trang tra cứu cho mọi khách.</p>
-        <div class="space-y-4">
-          <textarea id="n-text" maxlength="500" rows="3" placeholder="VD: Klyro nghỉ Tết Dương lịch ngày 1/1" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm"></textarea>
-          <select id="n-type" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm">
-            <option value="info">Thông tin</option><option value="warn">Cảnh báo</option>
-          </select>
-          <div class="flex gap-2">
-            <button id="n-send" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 font-bold">Đăng thông báo</button>
-            <button id="n-clear" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-semibold">Gỡ</button>
-          </div>
-          <p id="n-msg" class="hidden text-sm"></p>
-        </div>
-      </section>
-
-      <section class="glass rounded-3xl p-6 sm:p-8">
         <h2 class="text-lg font-extrabold mb-1">Tạo mã mới</h2>
         <p class="text-sm text-zinc-400 mb-5">Tạo xong là mã dùng được ngay trên website Klyro, không cần sửa code hay upload lại.</p>
         <form id="create-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4" novalidate>
@@ -219,21 +203,6 @@
       $('notify-btn').textContent = r === 'granted' ? 'Đã bật thông báo' : 'Thông báo đang bị chặn';
     });
 
-    /* ---- Thông báo toàn website ---- */
-    async function saveNotice(text) {
-      try {
-        const d = await call({ action: 'adminNotice', text, type: $('n-type').value });
-        if (d.status === 'ok') setMsg($('n-msg'), text ? 'Đã đăng thông báo.' : 'Đã gỡ thông báo.', 'ok');
-        else setMsg($('n-msg'), d.message || 'Không lưu được.', 'err');
-      } catch (e) { setMsg($('n-msg'), 'Không kết nối được.', 'err'); }
-    }
-    $('n-send').addEventListener('click', () => {
-      const t = $('n-text').value.trim();
-      if (!t) return setMsg($('n-msg'), 'Hãy nhập nội dung.', 'err');
-      saveNotice(t);
-    });
-    $('n-clear').addEventListener('click', () => saveNotice(''));
-
     /* ---- Đăng nhập ---- */
     $('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -383,7 +352,7 @@
     });
 
     /* ---- Dùng thử mã ---- */
-    KLYRO_CONFIG.packages.filter((p) => !p.isFree).forEach((p) => {
+    KLYRO_CONFIG.packages.filter((p) => !p.isFree && !p.custom).forEach((p) => {
       const o = document.createElement('option');
       o.value = p.id;
       o.textContent = p.name + ' — ' + fmt(p.price) + 'đ';

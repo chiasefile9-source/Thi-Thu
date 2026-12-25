@@ -36,6 +36,14 @@
           <div>
             <label for="package-select" class="block text-sm font-medium text-zinc-300 mb-1.5">Chọn gói dịch vụ *</label>
             <select id="package-select" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500"></select>
+            <div id="custom-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4" style="margin-top:12px">
+              <label class="block text-sm text-zinc-300">Kiểu thiết kế
+                <select id="custom-style" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm"></select>
+              </label>
+              <label class="block text-sm text-zinc-300">Số slide
+                <input id="custom-slides" type="number" step="1" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm">
+              </label>
+            </div>
             <p id="free-blocked" class="hidden mt-2 text-xs text-amber-300 leading-relaxed">Thiết bị này đã dùng gói miễn phí rồi (mỗi thiết bị chỉ được dùng 1 lần). Bạn vẫn có thể chọn các gói trả phí.</p>
           </div>
 
@@ -152,7 +160,6 @@
   </div>
 
   <script src="klyro-config.js"></script>
-  <script src="klyro-notice.js" defer></script>
   <script src="klyro-device.js"></script>
   <script>
     const CFG = KLYRO_CONFIG;
@@ -176,20 +183,41 @@
     CFG.packages.forEach((p) => {
       const opt = document.createElement('option');
       opt.value = p.id;
-      opt.textContent = p.name + ' — ' + (p.price === 0 ? 'Miễn phí' : formatVND(p.price));
+      opt.textContent = p.name + ' — ' + (p.price === 0 ? 'Miễn phí' : (p.custom ? 'từ ' : '') + formatVND(p.price));
       pkgSelect.appendChild(opt);
     });
     const wanted = new URLSearchParams(location.search).get('pkg');
     pkgSelect.value = CFG.packages.some((p) => p.id === wanted) ? wanted : (CFG.packages.find((p) => p.popular) || CFG.packages[0]).id;
 
     // ---- Thời gian nhận file (giờ Việt Nam, khớp với Code.gs) ----
+    // Gói tùy chọn: giá và tên tính theo kiểu thiết kế + số slide
+    const custom = (CFG.packages.find((p) => p.custom) || {}).custom;
+    if (custom) {
+      custom.styles.forEach((st) => {
+        const o = document.createElement('option');
+        o.value = st.id;
+        o.textContent = st.name + ' (' + formatVND(st.rate) + '/slide)';
+        $('custom-style').appendChild(o);
+      });
+      Object.assign($('custom-slides'), { min: custom.minSlides, max: custom.maxSlides, value: 10 });
+    }
+    const slideCount = () => Math.min(custom.maxSlides, Math.max(custom.minSlides, Math.round(Number($('custom-slides').value)) || custom.minSlides));
+    function getPkg() {
+      const p = CFG.packages.find((x) => x.id === pkgSelect.value);
+      $('custom-wrap').classList.toggle('hidden', !(p && p.custom));
+      if (!p || !p.custom) return p;
+      const st = custom.styles.find((x) => x.id === $('custom-style').value) || custom.styles[0];
+      const n = slideCount();
+      return Object.assign({}, p, { name: p.name + ' - ' + st.name + ' - ' + n + ' slide', price: st.rate * n, minLeadDays: st.minLeadDays, extra: { style: st.id, slides: n } });
+    }
+
     const DL = Object.assign({ minLeadDays: 2, maxLeadDays: 30, hourMin: 8, hourMax: 21, timezone: 'Asia/Ho_Chi_Minh' }, CFG.deadline || {});
     const vnToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: DL.timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const addDays = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
     const viDate = (ymd) => ymd.split('-').reverse().join('/');
 
     // Số ngày tối thiểu theo gói đang chọn (gói có minLeadDays riêng thì lấy số lớn hơn)
-    const leadDays = () => Math.max(DL.minLeadDays, (CFG.packages.find((p) => p.id === pkgSelect.value) || {}).minLeadDays || 0);
+    const leadDays = () => Math.max(DL.minLeadDays, (getPkg() || {}).minLeadDays || 0);
 
     function applyLead() {
       const today = vnToday();
@@ -279,7 +307,6 @@
       setTimeout(() => { e.target.textContent = 'Sao chép'; }, 1800);
     });
 
-    const getPkg = () => CFG.packages.find((p) => p.id === pkgSelect.value);
     const payEnabled = Boolean(CFG.payment && CFG.payment.enabled && CFG.payment.bankId && CFG.payment.accountNo);
 
     function showMsg(text, colorClass) {
@@ -358,7 +385,7 @@
       const btn = $('apply-code-btn');
       btn.disabled = true;
       try {
-        const url = CFG.apiEndpoint + '?action=checkCode&code=' + encodeURIComponent(code) + '&packageId=' + encodeURIComponent(pkg.id);
+        const url = CFG.apiEndpoint + '?action=checkCode&code=' + encodeURIComponent(code) + '&packageId=' + encodeURIComponent(pkg.id) + '&' + new URLSearchParams(pkg.extra || {});
         const data = await (await fetch(url)).json();
         if (data.status === 'ok') {
           currentDiscount = data.discount; appliedCode = data.code;
@@ -377,13 +404,16 @@
 
     $('apply-code-btn').addEventListener('click', () => applyCode($('giftcode-input').value.trim().toUpperCase(), false));
 
-    pkgSelect.addEventListener('change', () => {
+    const onPackageChange = () => {
       applyLead();
       const keep = appliedCode;
       currentDiscount = 0;
       updateOrderSummary();
       if (keep) applyCode(keep, true);
-    });
+    };
+    pkgSelect.addEventListener('change', onPackageChange);
+    $('custom-style').addEventListener('change', onPackageChange);
+    $('custom-slides').addEventListener('change', () => { $('custom-slides').value = slideCount(); onPackageChange(); });
     updateOrderSummary();
 
     // ---- Xác minh email bằng mã OTP (chỉ gói miễn phí) ----
@@ -515,6 +545,7 @@
       const body = new URLSearchParams({
         orderId,
         packageId: pkg.id,
+        ...(pkg.extra || {}),
         giftcode: appliedCode,
         customerName: name,
         customerEmail: email,

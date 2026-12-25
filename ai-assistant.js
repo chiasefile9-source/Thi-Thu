@@ -68,7 +68,7 @@
 
   var PACKAGES = {};
   (function buildPackages() {
-    var list = Array.isArray(KC.packages) && KC.packages.length ? KC.packages : FALLBACK_PACKAGES;
+    var list = Array.isArray(KC.packages) && KC.packages.length ? KC.packages.filter(function (p) { return !p.custom; }) : FALLBACK_PACKAGES;
     list.forEach(function (p) {
       var shortName = SHORT_NAMES[p.id] ||
         String(p.name || p.id).replace(/\s*\(.*\)\s*$/, '').replace(/^Gói\s+/i, '').trim();

@@ -27,7 +27,7 @@ const KLYRO_CONFIG = {
   deadline: { minLeadDays: 2, maxLeadDays: 30, hourMin: 8, hourMax: 21, timezone: "Asia/Ho_Chi_Minh" },
 
   // Link Web App của Google Apps Script (Deploy > Web app)
-  apiEndpoint: "https://script.google.com/macros/s/AKfycby1uIppe4vbfoqSp0gqqcoIN2JnTDcNyRt8WXqrV_pKYoK5OCkJNL5s0T4Yun1xuTA0/exec",
+  apiEndpoint: "https://script.google.com/macros/s/AKfycbx6N9u19NrRjCDQPMkK9asqa0JNzjOSujZSTv-uAWff3Sk1YSfw8jrpOLi1wRYTHZMf/exec",
 
   // Thông tin nhận thanh toán (VietQR).
   // enabled: false  -> trang thanh toán KHÔNG hiện mã QR, chỉ báo "Klyro sẽ gửi thông tin thanh toán qua liên hệ bạn đã nhập".
@@ -100,6 +100,28 @@ const KLYRO_CONFIG = {
         "Hỗ trợ chỉnh sửa 3 lần miễn phí",
         "Thời gian giao: 2 - 4 ngày (chọn ngày nhận file cách ngày đặt ít nhất 3 ngày)"
       ]
+    }
+,
+    {
+      id: "custom",
+      name: "Gói Tùy Chọn (Thiết kế riêng)",
+      price: 10000,
+      badge: "🎨 Tự chọn",
+      description: "Chọn kiểu thiết kế và số slide, giá tính theo đúng lựa chọn của bạn.",
+      features: [
+        "Cơ bản: 2.000đ / slide",
+        "Chuyên nghiệp: 3.000đ / slide (nhận file sau ít nhất 3 ngày)",
+        "Từ 5 đến 40 slides"
+      ],
+      // Phải khớp với CUSTOM_STYLES, CUSTOM_MIN/MAX_SLIDES trong Code.gs
+      custom: {
+        minSlides: 5,
+        maxSlides: 40,
+        styles: [
+          { id: "basic", name: "Cơ bản", rate: 2000 },
+          { id: "pro", name: "Chuyên nghiệp", rate: 3000, minLeadDays: 3 }
+        ]
+      }
     }
   ],
 
