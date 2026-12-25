@@ -826,7 +826,7 @@
           thoiGianGiao: p.delivery
         };
       }),
-      quyTacGia: 'Các gói có sẵn giá cố định. Riêng Gói Tùy Chỉnh: cơ bản 2.000đ/slide, chuyên nghiệp 3.000đ/slide, từ 5 đến 60 slide. Không có gói VIP.',
+      quyTacGia: 'Các gói có sẵn giá cố định. Riêng Gói Tùy Chỉnh: cơ bản tính tỷ lệ 25.000đ/15 slide, chuyên nghiệp 90.000đ/22 slide (Pro cao hơn vì thiết kế độc bản, Morph và animation, icon và hình minh họa, 3 lượt sửa), từ 5 đến 60 slide. Không có gói VIP.',
       ngayGioNhanFile: 'Khách bắt buộc chọn ngày giờ nhận file khi đặt; ' + leadText() + '; tối đa ' + DL.maxLeadDays + ' ngày tới; khung giờ ' + DL.hourMin + 'h-' + DL.hourMax + 'h.',
       goiMienPhi: 'Chỉ email Google (@gmail.com), xác minh bằng mã 6 số gửi về email; mỗi email, mỗi số điện thoại/liên hệ, mỗi thiết bị chỉ dùng 1 lần; không dùng mã giảm giá; không có lượt chỉnh sửa miễn phí.',
       quyTrinh: ['Chọn gói, điền thông tin liên hệ', 'Dán link Google Docs/Drive chứa nội dung', 'Chọn ngày giờ nhận file', 'Gửi đơn, lưu mã đơn dạng KLxxxxx'],
@@ -1090,7 +1090,7 @@
   }
 
   function aiAllowed() {
-    try { return sessionStorage.getItem('klyro_ai_ok') === KC.policyVersion; } catch (e) { return false; }
+    try { return sessionStorage.getItem('klyro_ai_ok') === KC.policyVersion && window.KlyroAge.ok('ai'); } catch (e) { return false; }
   }
 
   async function callRemote(raw) {
@@ -1114,6 +1114,8 @@
       body = {
         action: 'aiChat',
         consent: true,
+        age: window.KlyroAge.fields('ai').age,
+        guardianToken: window.KlyroAge.fields('ai').guardianToken,
         locale: 'vi',
         kb: buildKb(),
         messages: msgs
@@ -1591,6 +1593,7 @@
       '</div>' +
       '<div id="kaiMessages" class="kai-messages" role="log" aria-live="polite"></div>' +
       '<div id="kaiChips" class="kai-chips"></div>' +
+      '<div id="kaiAge" style="padding:6px 12px;font-size:12px;max-height:35vh;overflow:auto"></div>' +
       '<label style="display:flex;gap:8px;padding:6px 12px;font-size:12px"><input type="checkbox" id="kaiConsent"><span id="kaiConsentText"></span></label>' +
       '<form id="kaiForm" class="kai-form" autocomplete="off">' +
         '<textarea id="kaiInput" rows="1" maxlength="800" placeholder="Hỏi về gói, giá, ngày nhận file..." aria-label="Câu hỏi của bạn"></textarea>' +
@@ -1634,6 +1637,7 @@
 
     els.fab.addEventListener('click', togglePanel);
     $('kaiClose').addEventListener('click', closePanel);
+    if (window.KlyroAge) window.KlyroAge.mount($('kaiAge'), 'ai');
     $('kaiConsentText').textContent = (KC.consentTexts || {}).ai || '';
     $('kaiConsent').checked = aiAllowed();
     $('kaiConsent').addEventListener('change', function (e) {

@@ -33,6 +33,7 @@
       <div class="lg:col-span-7 glass p-6 sm:p-8 rounded-3xl">
         <h1 class="text-2xl font-extrabold mb-6">Thông Tin Đặt Thiết Kế</h1>
         <form id="order-form" class="space-y-5" novalidate>
+          <div id="age-box" class="rounded-xl border border-zinc-700 p-3 text-sm space-y-1"></div>
           <div>
             <label for="package-select" class="block text-sm font-medium text-zinc-300 mb-1.5">Chọn gói dịch vụ *</label>
             <select id="package-select" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500"></select>
@@ -159,7 +160,7 @@
   </div>
 
   <script src="klyro-config.js"></script>
-  <script src="consent.js" defer></script>
+  <script src="consent.js"></script>
   <script src="klyro-device.js"></script>
   <script>
     const CFG = KLYRO_CONFIG;
@@ -186,17 +187,19 @@
       opt.textContent = p.name + ' — ' + (p.price === 0 ? 'Miễn phí' : formatVND(p.price));
       pkgSelect.appendChild(opt);
     });
+    KlyroAge.mount($('age-box'), 'order');
     const custom = CFG.packages.find((p) => p.id === 'custom');
     const box = document.createElement('div');
     box.className = 'hidden grid grid-cols-2 gap-3 mt-3 text-sm';
     box.innerHTML = '<label>Phong cách<select id="c-style" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2"></select></label>' +
       '<label>Số slide<input id="c-slides" type="number" step="1" value="10" class="w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2"></label>';
     pkgSelect.after(box);
-    Object.entries(custom.styles).forEach(([k, v]) => $('c-style').add(new Option(v.label + ' (' + formatVND(v.rate) + '/slide)', k)));
+    box.insertAdjacentHTML('beforeend', '<p class="col-span-2 text-xs text-zinc-400">Chuyên nghiệp cao giá hơn Cơ bản vì thiết kế độc bản, có Morph/animation, icon, hình minh họa và 3 lượt sửa (Cơ bản 2 lượt).</p>');
+    Object.entries(custom.styles).forEach(([k, v]) => $('c-style').add(new Option(v.label + ' (' + '≈' + formatVND(Math.round(v.base / v.per)) + '/slide)', k)));
     $('c-slides').min = custom.minSlides; $('c-slides').max = custom.maxSlides;
     const slideCount = () => { const n = Math.floor(Number($('c-slides').value)) || custom.minSlides; return Math.min(custom.maxSlides, Math.max(custom.minSlides, n)); };
     const customQuery = () => '&style=' + $('c-style').value + '&slides=' + slideCount();
-    Array.from(pkgSelect.options).find((o) => o.value === 'custom').textContent = custom.name + ' — 2.000đ - 3.000đ/slide';
+    Array.from(pkgSelect.options).find((o) => o.value === 'custom').textContent = custom.name + ' — tính theo số slide';
     const wanted = new URLSearchParams(location.search).get('pkg');
     pkgSelect.value = CFG.packages.some((p) => p.id === wanted) ? wanted : (CFG.packages.find((p) => p.popular) || CFG.packages[0]).id;
 
@@ -287,7 +290,7 @@
 
     // Chỉ đọc thiết bị sau khi khách tích đồng ý
     async function initDevice() {
-      if (!$('c-device').checked) return;
+      if (!$('c-device').checked || !KlyroAge.ok('order')) return;
       try {
         device = await KlyroDevice.get();
         if (await KlyroDevice.freeUsedLocally()) { freeBlocked = true; applyFreeBlock(); return; }
@@ -312,7 +315,7 @@
       box.classList.toggle('hidden', p.id !== 'custom');
       if (p.id !== 'custom') return p;
       const st = p.styles[$('c-style').value], n = slideCount();
-      return Object.assign({}, p, { name: p.name + ' - ' + st.label + ', ' + n + ' slide', price: st.rate * n });
+      return Object.assign({}, p, { name: p.name + ' - ' + st.label + ', ' + n + ' slide', price: Math.round(n * st.base / st.per) });
     };
     const payEnabled = Boolean(CFG.payment && CFG.payment.enabled && CFG.payment.bankId && CFG.payment.accountNo);
 
@@ -435,7 +438,7 @@
     }
 
     async function otpCall(action, extra) {
-      const body = new URLSearchParams(Object.assign({ action, email: $('customer-email').value.trim(), consentData: ticked('c-data'), consentDevice: ticked('c-device') }, extra || {}));
+      const body = new URLSearchParams(Object.assign(KlyroAge.fields('order'), { action, email: $('customer-email').value.trim(), consentData: ticked('c-data'), consentDevice: ticked('c-device') }, extra || {}));
       const res = await fetch(CFG.apiEndpoint, { method: 'POST', body });
       return res.json();
     }
@@ -462,6 +465,7 @@
       const email = $('customer-email').value.trim();
       if (!emailOk(email)) return otpMsg('Hãy nhập email hợp lệ ở ô phía trên trước.', 'text-amber-400');
       if (!isGoogleEmail(email)) return otpMsg('Gói miễn phí chỉ nhận email Google (đuôi @gmail.com).', 'text-rose-400');
+      if (!KlyroAge.ok('order')) return otpMsg('Hãy xác nhận độ tuổi ở đầu biểu mẫu (dưới 16 cần phụ huynh đồng ý).', 'text-amber-400');
       if (!$('c-data').checked || !$('c-device').checked) return otpMsg('Hãy tích đồng ý xử lý dữ liệu và thiết bị (phía dưới) trước khi nhận mã.', 'text-amber-400');
       const btn = $('otp-send-btn');
       btn.disabled = true;
@@ -544,6 +548,7 @@
         return showError('Vui lòng xác minh email: bấm "Gửi mã", rồi nhập mã 6 số nhận được trong email.');
       }
 
+      if (!KlyroAge.ok('order')) return showError('Hãy xác nhận độ tuổi ở đầu biểu mẫu (dưới 16 cần phụ huynh đồng ý).');
       if (!$('c-terms').checked || !$('c-data').checked || (pkg.isFree && !$('c-device').checked)) return showError('Vui lòng tích các ô đồng ý bắt buộc.');
       const btn = $('submit-btn');
       const oldLabel = btn.textContent;
@@ -575,6 +580,7 @@
         consentAds: ticked('c-ads'),
         website: $('website').value
       });
+      Object.entries(KlyroAge.fields('order')).forEach(([k, v]) => body.set(k, v));
 
       try {
         const res = await fetch(CFG.apiEndpoint, { method: 'POST', body });

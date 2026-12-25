@@ -46,7 +46,7 @@ const KLYRO_CONFIG = {
   tracking: { gaId: "", fbPixelId: "", tiktokPixelId: "", retentionDays: 180 },
 
   // Sửa câu chữ: sửa cả CONSENT_TEXTS trong Code.gs và đổi policyVersion ở hai nơi.
-  policyVersion: "2026-12-25",
+  policyVersion: "2026-12-25.2",
   consentTexts: {
   "terms": "Tôi đồng ý với Điều khoản dịch vụ.",
   "data": "Tôi đồng ý cho Klyro xử lý tên, email, liên hệ, tài liệu và ghi chú của tôi để thực hiện và hỗ trợ đơn hàng (lưu trên dịch vụ Google, máy chủ có thể ở nước ngoài).",
@@ -54,6 +54,10 @@ const KLYRO_CONFIG = {
   "ads": "(Không bắt buộc) Tôi đồng ý nhận quảng cáo, ưu đãi của Klyro qua email hoặc Zalo.",
   "analytics": "Cookie phân tích (Google Analytics): đo lượt truy cập để cải thiện website.",
   "ai": "Tôi đồng ý gửi nội dung trò chuyện tới Google Gemini (máy chủ ở nước ngoài) để AI trả lời.",
+    "age": "Xác nhận độ tuổi của người dùng.",
+    "g_order": "Tôi là cha mẹ/người giám hộ, đồng ý cho Klyro nhận và xử lý dữ liệu của trẻ để đặt và thực hiện đơn slide (kể cả mã thiết bị nếu dùng gói miễn phí).",
+    "g_ai": "Tôi là cha mẹ/người giám hộ, đồng ý cho nội dung trò chuyện của trẻ được gửi tới Google Gemini (máy chủ nước ngoài).",
+    "g_tracking": "Tôi là cha mẹ/người giám hộ, đồng ý cho website của Klyro dùng cookie phân tích và quảng cáo (Google, Meta, TikTok) theo dõi hành vi của trẻ.",
   "tracking": "Cookie quảng cáo (Facebook, TikTok Pixel): theo dõi hành vi để quảng cáo phù hợp."
 },
 
@@ -117,9 +121,9 @@ const KLYRO_CONFIG = {
       ]
     },
     { id: "custom", name: "Gói Tùy Chỉnh", price: 20000, badge: "Tự chọn", minSlides: 5, maxSlides: 60,
-      styles: { basic: { label: "Cơ bản", rate: 2000, minLeadDays: 2 }, pro: { label: "Chuyên nghiệp", rate: 3000, minLeadDays: 3 } },
+      styles: { basic: { label: "Cơ bản", base: 25000, per: 15, minLeadDays: 2 }, pro: { label: "Chuyên nghiệp", base: 90000, per: 22, minLeadDays: 3 } },
       slides: "5 - 60", description: "Bạn chọn phong cách thiết kế và số slide.",
-      features: ["Cơ bản: 2.000đ/slide", "Chuyên nghiệp: 3.000đ/slide", "Từ 5 đến 60 slide"] }
+      features: ["Cơ bản: theo tỷ lệ 25.000đ / 15 slide (khoảng 1.667đ/slide), chất lượng như gói Tiêu Chuẩn, 2 lượt sửa", "Chuyên nghiệp: theo tỷ lệ 90.000đ / 22 slide (khoảng 4.091đ/slide), chất lượng như gói Pro, 3 lượt sửa", "Từ 5 đến 60 slide"] }
   ],
 
   // Mã giảm giá được tạo và quản lý tại trang admin-codes.html (lưu trên Google Sheet), không khai báo ở đây nữa.
