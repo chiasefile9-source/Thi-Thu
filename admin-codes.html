@@ -43,6 +43,31 @@
     <div id="panel" class="hidden space-y-6">
 
       <section class="glass rounded-3xl p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-extrabold">Đơn hàng mới nhất</h2>
+          <button id="notify-btn" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-semibold">Bật thông báo trình duyệt</button>
+        </div>
+        <p id="order-msg" class="text-sm text-zinc-400 mb-4">Đang tải...</p>
+        <div class="overflow-x-auto"><table class="w-full text-sm text-left"><tbody id="order-rows"></tbody></table></div>
+      </section>
+
+      <section class="glass rounded-3xl p-6 sm:p-8">
+        <h2 class="text-lg font-extrabold mb-1">Thông báo toàn website</h2>
+        <p class="text-sm text-zinc-400 mb-4">Hiện ở đầu trang chủ, trang đặt hàng và trang tra cứu cho mọi khách.</p>
+        <div class="space-y-4">
+          <textarea id="n-text" maxlength="500" rows="3" placeholder="VD: Klyro nghỉ Tết Dương lịch ngày 1/1" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm"></textarea>
+          <select id="n-type" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm">
+            <option value="info">Thông tin</option><option value="warn">Cảnh báo</option>
+          </select>
+          <div class="flex gap-2">
+            <button id="n-send" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 font-bold">Đăng thông báo</button>
+            <button id="n-clear" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-semibold">Gỡ</button>
+          </div>
+          <p id="n-msg" class="hidden text-sm"></p>
+        </div>
+      </section>
+
+      <section class="glass rounded-3xl p-6 sm:p-8">
         <h2 class="text-lg font-extrabold mb-1">Tạo mã mới</h2>
         <p class="text-sm text-zinc-400 mb-5">Tạo xong là mã dùng được ngay trên website Klyro, không cần sửa code hay upload lại.</p>
         <form id="create-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4" novalidate>
@@ -137,12 +162,85 @@
       return res.json();
     }
 
+    /* ---- Báo đơn mới ---- */
+    let audio = null, seen = null, unread = 0, checking = false;
+    const baseTitle = document.title;
+
+    function beep() {
+      try {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.connect(g); g.connect(audio.destination);
+        o.frequency.value = 880; g.gain.value = 0.2;
+        o.start(); o.stop(audio.currentTime + 0.4);
+      } catch (e) {}
+    }
+
+    function announce(list) {
+      unread += list.length;
+      document.title = '(' + unread + ') Đơn mới · ' + baseTitle;
+      beep();
+      const text = list.length === 1 ? list[0].name + ' · ' + list[0].pkg : list.length + ' đơn hàng mới';
+      const toast = document.createElement('div');
+      toast.setAttribute('role', 'alert');
+      toast.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:60;max-width:320px;padding:14px 18px;border-radius:14px;background:#059669;color:#fff;font-size:14px;cursor:pointer';
+      toast.textContent = '🔔 Có đơn mới: ' + text + ' (bấm để đóng)';
+      toast.onclick = () => { toast.remove(); unread = 0; document.title = baseTitle; };
+      document.body.appendChild(toast);
+      try { if (Notification.permission === 'granted') new Notification('Klyro: có đơn mới', { body: text }); } catch (e) {}
+    }
+
+    async function checkOrders() {
+      if (checking) return;
+      checking = true;
+      try {
+        const d = await call({ action: 'adminOrders' });
+        if (d.status !== 'ok' || !d.orders) throw new Error(d.message);
+        const fresh = seen ? d.orders.filter((o) => !seen.has(o.id)) : [];
+        seen = seen || new Set();
+        d.orders.forEach((o) => seen.add(o.id));
+        $('order-rows').textContent = '';
+        d.orders.forEach((o) => {
+          const tr = document.createElement('tr');
+          [o.id, o.name, o.contact, o.pkg, fmt(o.total) + 'đ', o.deadline, o.time].forEach((v) => tr.appendChild(cell(v)));
+          $('order-rows').appendChild(tr);
+        });
+        $('order-msg').textContent = 'Tự kiểm tra mỗi 30 giây (giữ tab này mở). Cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN');
+        if (fresh.length) announce(fresh);
+      } catch (e) {
+        $('order-msg').textContent = 'Chưa tải được đơn hàng. Kiểm tra mạng và đã triển khai Code.gs phiên bản mới chưa.';
+      } finally { checking = false; }
+    }
+
+    function startOrderWatch() { checkOrders(); setInterval(checkOrders, 30000); }
+
+    $('notify-btn').addEventListener('click', async () => {
+      if (!('Notification' in window)) { $('notify-btn').textContent = 'Trình duyệt không hỗ trợ'; return; }
+      const r = await Notification.requestPermission();
+      $('notify-btn').textContent = r === 'granted' ? 'Đã bật thông báo' : 'Thông báo đang bị chặn';
+    });
+
+    /* ---- Thông báo toàn website ---- */
+    async function saveNotice(text) {
+      try {
+        const d = await call({ action: 'adminNotice', text, type: $('n-type').value });
+        if (d.status === 'ok') setMsg($('n-msg'), text ? 'Đã đăng thông báo.' : 'Đã gỡ thông báo.', 'ok');
+        else setMsg($('n-msg'), d.message || 'Không lưu được.', 'err');
+      } catch (e) { setMsg($('n-msg'), 'Không kết nối được.', 'err'); }
+    }
+    $('n-send').addEventListener('click', () => {
+      const t = $('n-text').value.trim();
+      if (!t) return setMsg($('n-msg'), 'Hãy nhập nội dung.', 'err');
+      saveNotice(t);
+    });
+    $('n-clear').addEventListener('click', () => saveNotice(''));
+
     /* ---- Đăng nhập ---- */
     $('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const key = $('admin-key').value;
       if (!key) return;
       adminKey = key;
+      try { audio = audio || new AudioContext(); } catch (err) {}
       $('login-btn').disabled = true;
       $('login-btn').textContent = 'Đang kiểm tra...';
       try {
@@ -152,6 +250,7 @@
           $('panel').classList.remove('hidden');
           $('logout-btn').classList.remove('hidden');
           renderRows(data.codes);
+          startOrderWatch();
         } else {
           adminKey = '';
           setMsg($('login-err'), data.message || 'Không đăng nhập được.', 'err');
