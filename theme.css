@@ -54,3 +54,6 @@ input,select,textarea{background-color:#fff!important;color:var(--ink)!important
 #kaiRoot .kai-form,#kaiRoot .kai-chips{border-color:#b9c4ea}
 #kaiRoot .kai-form textarea{border-radius:10px}
 #kaiRoot .kai-form button{background:var(--acc);border-radius:10px}
+/* banner cookie theo màu của trang */
+#kc{background:#fff;color:var(--ink);border:1.5px solid #b9c4ea;box-shadow:0 12px 32px rgba(23,37,84,.18)}
+#kc button,#kc-open{background:#fff;color:var(--ink);border:1.5px solid #9daada}
