@@ -17,6 +17,9 @@ const KLYRO_CONFIG = {
   // Phải khớp với REQUIRE_OTP_FOR_FREE trong Code.gs (cùng bật hoặc cùng tắt).
   requireOtpForFree: true,
 
+  // Site key Cloudflare Turnstile (chống bot). Để "" là tắt. Secret key đặt trong Apps Script: TURNSTILE_SECRET.
+  turnstileSiteKey: "",
+
   // Gói miễn phí: chỉ nhận email Google (Gmail). Phải khớp với FREE_ALLOWED_EMAIL_DOMAINS trong Code.gs.
   freeEmailDomains: ["gmail.com", "googlemail.com"],
 
@@ -27,7 +30,7 @@ const KLYRO_CONFIG = {
   deadline: { minLeadDays: 2, maxLeadDays: 30, hourMin: 8, hourMax: 21, timezone: "Asia/Ho_Chi_Minh" },
 
   // Link Web App của Google Apps Script (Deploy > Web app)
-  apiEndpoint: "https://script.google.com/macros/s/AKfycbxPwxjANld1Dk09Fmc5T5oYWD21n4r9GDAWb8rEDIUBiGjMfIawnWxVeHxSqdI5CeJW/exec",
+  apiEndpoint: "https://script.google.com/macros/s/AKfycbx6N9u19NrRjCDQPMkK9asqa0JNzjOSujZSTv-uAWff3Sk1YSfw8jrpOLi1wRYTHZMf/exec",
 
   // Thông tin nhận thanh toán (VietQR).
   // enabled: false  -> trang thanh toán KHÔNG hiện mã QR, chỉ báo "Klyro sẽ gửi thông tin thanh toán qua liên hệ bạn đã nhập".
@@ -46,7 +49,7 @@ const KLYRO_CONFIG = {
   tracking: { gaId: "", fbPixelId: "", tiktokPixelId: "", retentionDays: 180 },
 
   // Sửa câu chữ: sửa cả CONSENT_TEXTS trong Code.gs và đổi policyVersion ở hai nơi.
-  policyVersion: "2026-12-25.2",
+  policyVersion: "2026-12-26.1",
   consentTexts: {
   "terms": "Tôi đồng ý với Điều khoản dịch vụ.",
   "data": "Tôi đồng ý cho Klyro xử lý tên, email, liên hệ, tài liệu và ghi chú của tôi để thực hiện và hỗ trợ đơn hàng (lưu trên dịch vụ Google, máy chủ có thể ở nước ngoài).",
